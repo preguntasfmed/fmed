@@ -417,9 +417,30 @@ function uiAlert(msg){return uiConfirm(msg,'OK',null);}
 </header>
 
 <div id="subjectMenu">
-  <div class="sm-title">Elegí una materia</div>
-  <div class="sm-sub">Seleccioná la materia para practicar sus preguntas.</div>
+ <div id="yearView">
+  <div class="sm-title">Elegí el año</div>
+  <div class="sm-sub">Seleccioná el año de la carrera.</div>
   <div class="subject-grid">
+    <div class="subject-card year-card" data-year="4">
+      <div class="sc-icon">📗</div>
+      <div class="sc-code">4to año</div>
+      <div class="sc-name">BCP · MPNA · Pediatría</div>
+      <div class="sc-count" id="cntY4">— preguntas</div>
+    </div>
+    <div class="subject-card year-card disabled" data-year="5">
+      <div class="sc-soon">Pronto</div>
+      <div class="sc-icon">📘</div>
+      <div class="sc-code">5to año</div>
+      <div class="sc-name">Materias de 5to</div>
+      <div class="sc-count">Próximamente</div>
+    </div>
+  </div>
+ </div>
+ <div id="subjView" style="display:none">
+  <button class="btn-back" id="btnBackYears" style="margin-bottom:14px">← Años</button>
+  <div class="sm-title" id="subjViewTitle">4to año · Elegí una materia</div>
+  <div class="sm-sub">Seleccioná la materia para practicar sus preguntas.</div>
+  <div class="subject-grid" data-year="4">
     <div class="subject-card" data-subject="BCP">
       <div class="sc-icon">🔬</div>
       <div class="sc-code">BCP</div>
@@ -439,6 +460,7 @@ function uiAlert(msg){return uiConfirm(msg,'OK',null);}
       <div class="sc-count" id="cntPEDIATRIA">— preguntas</div>
     </div>
   </div>
+ </div>
   <div class="stats-entry">
     <button class="btn-stats" id="btnStats">📊 Mis estadísticas</button>
   </div>
@@ -6331,7 +6353,23 @@ document.getElementById('cntBCP').textContent  = countSubject('BCP')  + ' pregun
   }
 });
 
-document.querySelectorAll('.subject-card').forEach(card=>{
+// ── Años de la carrera ──
+const YEAR_SUBJECTS = {4:['BCP','MPNA','PEDIATRIA'], 5:[]};
+function showYears(){ document.getElementById('yearView').style.display=''; document.getElementById('subjView').style.display='none'; window.scrollTo({top:0}); }
+function openYear(y){
+  document.getElementById('yearView').style.display='none';
+  document.getElementById('subjView').style.display='';
+  document.getElementById('subjViewTitle').textContent = y+'to año · Elegí una materia';
+  document.querySelectorAll('#subjView .subject-grid').forEach(g=>g.style.display = g.dataset.year==String(y)?'':'none');
+  window.scrollTo({top:0});
+}
+document.getElementById('cntY4').textContent = YEAR_SUBJECTS[4].reduce((a,s)=>a+countSubject(s),0) + ' preguntas';
+document.querySelectorAll('.year-card').forEach(card=>card.addEventListener('click',()=>{
+  const y=+card.dataset.year; if(!YEAR_SUBJECTS[y] || !YEAR_SUBJECTS[y].length) return; openYear(y);
+}));
+document.getElementById('btnBackYears').addEventListener('click', showYears);
+
+document.querySelectorAll('.subject-card[data-subject]').forEach(card=>{
   card.addEventListener('click', ()=>{
     const s = card.dataset.subject;
     if(countSubject(s)===0) return; // deshabilitada hasta cargar preguntas
